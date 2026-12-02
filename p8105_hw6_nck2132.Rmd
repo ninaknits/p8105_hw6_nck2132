@@ -9,8 +9,6 @@ output: github_document
 
 ```{r setup}
 library(tidyverse)
-library(leaflet)
-library(p8105.datasets)
 ```
 
 ## Setting Options
@@ -34,3 +32,7 @@ scale_fill_discrete = scale_fill_viridis_d
 ```
 
 ## Q1
+```{r}
+data = read_csv("data/homicide-data.csv", locale = locale(encoding = "latin1"))
+```
+
