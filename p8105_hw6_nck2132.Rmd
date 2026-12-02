@@ -13,7 +13,7 @@ library(tidyverse)
 
 ## Setting Options
 
-```{r, eval = FALSE}
+```{r, echo = FALSE}
 knitr::opts_chunk$set(
   fig.width = 6,
   fig.asp = .6,
@@ -34,5 +34,84 @@ scale_fill_discrete = scale_fill_viridis_d
 ## Q1
 ```{r}
 data = read_csv("data/homicide-data.csv", locale = locale(encoding = "latin1"))
+
+data_tidy = data |> 
+  mutate(city_state = str_c(city, ", ", state),
+         homicide_solved= as.numeric(disposition == "Closed by arrest"), victim_age = as.numeric(victim_age)) |> 
+  filter(!city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL"), 
+         (victim_race %in% c("White", "Black")))
+         
+```
+Plot Baltimore, MD
+
+```{r}
+fit_logistic = 
+  data_tidy |> 
+  glm(homicide_solved ~ victim_age + victim_sex + victim_race , data = _, family = binomial()) 
+
+baltimore_results = 
+  fit_logistic |> 
+  broom::tidy(conf.int = TRUE) |> 
+  mutate(
+    OR = exp(estimate),
+    OR_low = exp(conf.low),
+    OR_high = exp(conf.high)
+  ) |>
+  select(term, log_OR = estimate, OR, OR_low, OR_high, p.value)
+
+baltimore_results |> 
+  knitr::kable(digits = 3)
+
+male_row = baltimore_results |> filter(term == "victim_sexMale")
 ```
 
+```{r, echo = FALSE}
+male_row = baltimore_results |> filter(term == "victim_sexMale")
+
+male_or      = male_row |> pull(OR)
+male_or_low  = male_row |> pull(OR_low)
+male_or_high = male_row |> pull(OR_high)
+```
+
+
+For male homicide victims, the odds of solving the homicide is `r round(male_or, 3)` times the odds of solving for female homicide victims keeping all other variables fixed. We are 95% confident that the true odds ratio for solving a homicide case for male homicide victims compared to female victims holding all else constant is 
+(95% CI: `r round(male_or_low, 3)`, 
+`r round(male_or_high, 3)`).
+
+Iteration for ORs and 95% CI for each City
+
+```{r, warning=FALSE}
+city_results = 
+  data_tidy |> 
+  nest(data = -city_state) |> 
+  mutate(
+    models = map(data, \(df) glm(homicide_solved ~ victim_age + victim_sex + victim_race,
+                                 data = df, family = binomial())),
+    results = map(models, \(mod) broom::tidy(mod, conf.int = TRUE))) |> 
+  select(-data, -models) |> 
+  unnest(results) |> 
+  filter(term == "victim_sexMale") |> 
+  mutate(OR = exp(estimate), OR_low = exp(conf.low), OR_high = exp(conf.high)) |> 
+  select(city_state, OR, OR_low, OR_high)
+
+
+```
+
+Plot these
+
+```{r}
+city_results |> 
+  mutate(city_state = fct_reorder(city_state, OR)) |> 
+  ggplot(aes(x = city_state, y = OR)) + 
+  geom_point() + 
+  geom_errorbar(aes(ymin = OR_low, ymax = OR_high)) + 
+  geom_hline(yintercept = 1, linetype = "dashed") + 
+  labs(
+    x = "City",
+    y = "Adjusted OR (male vs. female victims)",
+    title = "Odds of homicide being solved, male vs. female victims"
+  ) + 
+  theme(axis.text.x = element_text(angle = 80, hjust = 1))
+```
+Most cities have an adjusted odds ratio for solving a homicide case for male versus female victims less than 1.0 meaning that in most cities male homicide victims are more likely to have an open and unsolved case. 
+Interestingly, New York has the smallest odds ratio (about 0.26), while Albuquerque has the highest odds oodds ratio (about 1.8). Albuquerque also had the widest 95% CI which means the sample size was small while Chicago had the narrowest confidence interval meaning that the sample size is large. However, Albuquerque's CI is very wide and includes the null value of 1. Similarly, CIs for all cities with ORs above 1, include the null value of 1, so none of these cities show a statistically significant difference favoring male victims. Wider confidence intervals, like cities Albuquerque, Stockton, and Fresno, suggest a smaller sample size, while Chicago's very narrow confidence interval suggests a large sample size.
