@@ -118,7 +118,7 @@ city_results |>
   theme(axis.text.x = element_text(angle = 80, hjust = 1))
 ```
 Most cities have an adjusted odds ratio for solving a homicide case for male versus female victims less than 1.0 meaning that in most cities male homicide victims are more likely to have an open and unsolved case. 
-Interestingly, New York has the smallest odds ratio (about 0.26), while Albuquerque has the highest odds oodds ratio (about 1.8). Albuquerque also had the widest 95% CI which means the sample size was small while Chicago had the narrowest confidence interval meaning that the sample size is large. However, Albuquerque's CI is very wide and includes the null value of 1. Similarly, CIs for all cities with ORs above 1, include the null value of 1, so none of these cities show a statistically significant difference favoring male victims. Wider confidence intervals, like cities Albuquerque, Stockton, and Fresno, suggest a smaller sample size, while Chicago's very narrow confidence interval suggests a large sample size.
+Interestingly, New York has the smallest odds ratio (about 0.26), while Albuquerque has the highest odds odds ratio (about 1.8). Albuquerque also had the widest 95% CI which means the sample size was small while Chicago had the narrowest confidence interval meaning that the sample size is large. However, Albuquerque's CI is very wide and includes the null value of 1. Similarly, CIs for all cities with ORs above 1, include the null value of 1, so none of these cities show a statistically significant difference favoring male victims. Wider confidence intervals, like cities Albuquerque, Stockton, and Fresno, suggest a smaller sample size, while Chicago's very narrow confidence interval suggests a large sample size.
 
 ## Q2 
 
@@ -169,7 +169,7 @@ beta_df |>
 ```
 The bootstrap distribution of the estimate of r² is approximately bell-shaped and centered around 0.942 (95% CI 0.934,	0.946), with a slightly flattened top and a mild left skew (a longer tail toward lower values, down to about 0.930). The distribution is narrow, with nearly all estimates falling between about 0.93 and 0.95, indicating that the r̂² estimate is stable across bootstrap samples. Because r̂² is consistently high, the model with minimum temperature and precipitation as predictors explains roughly 94% of the variability in maximum temperature
 
-The bootstrap distribution of β1 × β2 is approximately normal, centered around −0.0055 (95% CI -0.008, -0.004 ), with values ranging from about −0.010 to −0.003 and a slightly longer left tail. Every bootstrap estimate is negative, reflecting that the minimum temperature coefficient and preciptation coefficient have opposite signs. The product is close to zero because the precipitation coefficient is very small relative to the minimum temperature coefficient.
+The bootstrap distribution of β1 × β2 is approximately normal, centered around −0.0055 (95% CI -0.008, -0.004), with values ranging from about −0.010 to −0.003 and a slightly longer left tail. Every bootstrap estimate is negative, reflecting that the minimum temperature coefficient and precipitation coefficient have opposite signs. The product is close to zero because the precipitation coefficient is very small relative to the minimum temperature coefficient.
 
 Confidence Intervals for Both Estimates
 ```{r}
@@ -207,7 +207,7 @@ data_q3_tidy = data_q3 |>
 percent_missing = mean(is.na(data_q3_tidy)) * 100
 percent_missing
 ```
-I converted `babysex`, `frace`, `mrace`, and `malform` from numeric to factor variables, since their numeric values are codes for categories rather than measured quantities. I removed pnumlbw and pnumsga because all of their values were 0; with no variation, they provide no information and cannot be estimated in a regression model. I checked for missing data and found no NA values in the original dataset. One observation had an age at menarche of 0, which is implausible, so I recoded it as missing; this is the only missing value (about 0.001% of all values).
+I converted `babysex`, `frace`, `mrace`, and `malform` from numeric to factor variables, since their numeric values are codes for categories rather than measured quantities. I removed pnumlbw and pnumsga because all of their values were 0; with no variation, they provide no information and cannot be estimated in a regression model. I checked for missing data and found no NA values in the original data set. One observation had an age at menarche of 0, which is implausible, so I recoded it as missing; this is the only missing value (about 0.001% of all values).
 
 Construct BWT Model1
 ```{r}
@@ -293,5 +293,5 @@ cv_df |>
     y = "RMSE (grams)")
 ```
 
-Based on the cross-validated RMSE distributions, there is a clear improvement in predictive accuracy for both my proposed model and the interaction model compared with the main effects model using length and gestational age. My model had the lowest prediction error, with RMSE values mostly around 270 grams, followed by the interaction model (around 290 grams). The main effects model performed worst, with RMSE values mostly around 325 grams and a long upper tail reaching above 375 grams, indicating larger and less consistent prediction errors. Choosing a final model requires balancing complexity, goodness of fit, interpretability, and covariates supported by the birthweight literature. The interaction model performs reasonably well using only three variables, but its three-way interaction is harder to interpret. I would choose my proposed model because it combines background knowledge with the lowest cross-validated prediction error.
+Based on the cross-validated RMSE distributions, there is a clear improvement in predictive accuracy for both my proposed model and the interaction model compared with the main effects model using length and gestational age. My model had the lowest prediction error, with RMSE values mostly around 270 grams, followed by the interaction model (around 290 grams). The main effects model performed worst, with RMSE values mostly around 325 grams and a long upper tail reaching above 375 grams, indicating larger and less consistent prediction errors. Choosing a final model requires balancing complexity, goodness of fit, interpretability, and covariates supported by the literature. The interaction model performs reasonably well using only three variables, but its three-way interaction is harder to interpret. I would choose my proposed model because it combines background knowledge with the lowest cross-validated prediction error.
 
